@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: lint + tests + deterministic gate + build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.32"
+          enable-cache: true
+      - name: Sync Python environment
+        run: uv sync --frozen --extra dev
+      - name: Lint
+        run: uv run ruff check .
+      - name: Run all tests (unit + live)
+        run: uv run pytest -q
+      - name: Regenerate reports and gate and assert deterministic
+        run: |
+          uv run python experiments/run_experiments.py
+          uv run python experiments/check_gate.py
+          uv run python experiments/check_gate.py --check
+          git diff --exit-code -- \
+            reports/evidence.json \
+            reports/summary.md \
+            reports/gate.json
+          test -z "$(git status --porcelain)"
+      - name: Build package
+        run: uv build

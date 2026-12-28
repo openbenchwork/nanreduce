@@ -1,0 +1,119 @@
+{
+  "all_success_passed": true,
+  "criteria": [
+    {
+      "description": "Execute at least 160 real NumPy reductions over NaN-pattern arrays with independent slice-validity oracle.",
+      "id": "S1_real_reductions_and_oracle",
+      "observed": {
+        "oracle.agreements": 824,
+        "reductions.errors": 0,
+        "reductions.executed": 924
+      },
+      "passed": true,
+      "threshold": "reductions.executed >= 160 and reductions.errors == 0 and oracle.agreements >= 160"
+    },
+    {
+      "description": "Reproduce at least 60 all-NaN reductions returning silent finite identity values (nansum=0 or nanprod=1) across at least 200 affected slices.",
+      "id": "S2_silent_identity_reproduction",
+      "observed": {
+        "findings.affected_slices": 798,
+        "findings.identity_values": 228,
+        "findings.silent_cases": 100
+      },
+      "passed": true,
+      "threshold": "findings.silent_cases >= 60 and findings.affected_slices >= 200 and findings.identity_values >= 60"
+    },
+    {
+      "description": "Detect all silent all-NaN identity cases with false alarms <=2% on at least 60 all-finite/partial-NaN controls.",
+      "id": "S3_detector_recall_and_controls",
+      "observed": {
+        "controls.false_positive_rate": 0.0,
+        "controls.false_positives": 0,
+        "controls.total": 462,
+        "detector.recall": 1.0
+      },
+      "passed": true,
+      "threshold": "detector.recall == 1.0 and controls.total >= 60 and controls.false_positive_rate <= 0.02"
+    },
+    {
+      "description": "Safe reduction marks all all-NaN slices missing and preserves every finite/partial result exactly/shape/order on at least 60 cases, abstaining/rejecting at least 25 unsupported cases.",
+      "id": "S4_repair_exact_and_abstain",
+      "observed": {
+        "abstain.incorrectly_accepted": 0,
+        "abstain.total": 71,
+        "repair.all_nan_marked_missing": 798,
+        "repair.exact": 924,
+        "repair.nonmissing_changed": 0
+      },
+      "passed": true,
+      "threshold": "repair.exact >= 60 and repair.nonmissing_changed == 0 and repair.all_nan_marked_missing >= 60 and abstain.total >= 25 and abstain.incorrectly_accepted == 0"
+    }
+  ],
+  "criteria_source": {
+    "gate_md": "GATE.md",
+    "path": "proposals/batch-12-local.md",
+    "proposal_lines": "619-630",
+    "section": "§11 nanreduce — Pre-registered release gate"
+  },
+  "errors": [],
+  "evidence": {
+    "algorithm": "sha256",
+    "files": {
+      "reports/evidence.json": "3de563b513eb2d3c0254292608dfaef1f338791c4cacdce80628b86d39d36d6e",
+      "reports/findings.md": "0265d07cb7c63ab0ad26069fb20ce5bd090d623f4e391d5f8525f3f7db182ea6",
+      "reports/summary.md": "fb502d4f3be0c548286ae64e1bc9a035918547259ad0b39e72d7787c641fdf58"
+    },
+    "missing": []
+  },
+  "fail_closed": true,
+  "fail_closed_triggered": false,
+  "flags": {
+    "all_success_passed": true,
+    "evidence_complete": true,
+    "evidence_fresh_matches_real_run": true,
+    "external_adoption_clauses_in_gate": false,
+    "fail_closed_policy": true,
+    "fail_closed_triggered": false,
+    "kill_triggered": false,
+    "local_evidence_only": true
+  },
+  "format": "nanreduce-gate-v1",
+  "gate_passed": true,
+  "kill_criteria": [
+    {
+      "description": "Kill if no silent all-NaN identity reduction is reproduced on pinned NumPy.",
+      "id": "K1_no_silent_identity_reproduced",
+      "observed": {
+        "findings.identity_values": 228,
+        "findings.silent_cases": 100,
+        "numpy": "2.5.5"
+      },
+      "triggered": false
+    },
+    {
+      "description": "Kill if any repair changes a non-all-NaN result/shape.",
+      "id": "K2_repair_changes_nonmissing_or_shape",
+      "observed": {
+        "repair.dtype_changed": 0,
+        "repair.nonmissing_changed": 0,
+        "repair.shape_changed": 0
+      },
+      "triggered": false
+    },
+    {
+      "description": "Kill if an unsupported dtype/function receives a definitive reduction.",
+      "id": "K3_unsupported_definitive_reduction",
+      "observed": {
+        "abstain.incorrectly_accepted": 0,
+        "abstain.total": 71
+      },
+      "triggered": false
+    }
+  ],
+  "kill_triggered": false,
+  "tool": {
+    "name": "nanreduce",
+    "numpy": "2.5.5",
+    "version": "0.1.0"
+  }
+}
